@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REYYKW QUEUE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e1a;color:white;font-family:Arial;padding:25px}
+main{max-width:900px;margin:auto}
+h1{color:#39df91}
+.card{background:#151f32;padding:20px;border-radius:15px;margin:15px 0}
+input,button{padding:12px;border:0;border-radius:8px;margin:4px}
+input{background:#26344a;color:white}
+button{cursor:pointer;font-weight:bold}
+.add{background:#39df91;color:#06170e}
+.del{background:#64283a;color:white}
+.amounts{display:flex;flex-wrap:wrap;gap:8px}
+.amount{background:#26344a;color:white}
+.amount.active{background:#39df91;color:black}
+.item{display:flex;justify-content:space-between;align-items:center;background:#0b1425;padding:13px;margin:8px 0;border-radius:10px;gap:8px}
+.small{font-size:12px;color:#9eabc0}
+</style>
+</head>
+<body>
+<main>
+<h1>REYYKW QUEUE</h1>
+<p class="small">PERSONAL DONATION DASHBOARD</p>
+
+<div class="card">
+<h3>Tambah Donasi</h3>
+<input id="name" placeholder="Nama donatur">
+<div class="amounts">
+<button class="amount active" data-value="2000">Rp2.000</button>
+<button class="amount" data-value="3000">Rp3.000</button>
+<button class="amount" data-value="5000">Rp5.000</button>
+<button class="amount" data-value="7000">Rp7.000</button>
+</div>
+<br>
+<button class="add" onclick="addDonation()">+ Tambah Antrean</button>
+</div>
+
+<div class="card">
+<h3>DAFTAR ANTREAN</h3>
+<p id="count">Total: 0 donasi</p>
+<p id="sum">Nominal: Rp0</p>
+<div id="queue"></div>
+<button onclick="resetQueue()" class="del">Reset Semua</button>
+</div>
+</main>
+<script>
+let donations=JSON.parse(localStorage.getItem("reyykw")||"[]");
+let selected=2000;
+document.querySelectorAll(".amount").forEach(b=>{
+ b.onclick=()=>{
+ selected=Number(b.dataset.value);
+ document.querySelectorAll(".amount").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");
+ };
+});
+function save(){
+ localStorage.setItem("reyykw",JSON.stringify(donations));
+ render();
+}
+function addDonation(){
+ let name=document.getElementById("name").value.trim();
+ if(!name)return alert("Masukkan nama donatur!");
+ donations.push({name,amount:selected});
+ document.getElementById("name").value="";
+ save();
+}
+function removeDonation(i){
+ donations.splice(i,1);save();
+}
+function move(i,d){
+ let j=i+d;
+ if(j<0||j>=donations.length)return;
+ [donations[i],donations[j]]=[donations[j],donations[i]];
+ save();
+}
+function resetQueue(){
+ if(confirm("Hapus semua antrean?")){donations=[];save();}
+}
+function render(){
+ let q=document.getElementById("queue");
+ q.innerHTML="";
+ donations.forEach((x,i)=>{
+ let row=document.createElement("div");
+ row.className="item";
+ let info=document.createElement("span");
+ info.textContent=(i+1)+". "+x.name+" — Rp"+x.amount.toLocaleString("id-ID");
+ let controls=document.createElement("span");
+ [[ "↑",()=>move(i,-1)],["↓",()=>move(i,1)],["Hapus",()=>removeDonation(i)]].forEach(([label,fn])=>{
+ let b=document.createElement("button");
+ b.textContent=label;b.className="del";b.onclick=fn;
+ controls.appendChild(b);
+ });
+ row.append(info,controls);q.appendChild(row);
+ });
+ document.getElementById("count").textContent="Total: "+donations.length+" donasi";
+ document.getElementById("sum").textContent="Nominal: Rp"+donations.reduce((s,x)=>s+x.amount,0).toLocaleString("id-ID");
+}
+render();
+</script>
+</body>
+</html>
